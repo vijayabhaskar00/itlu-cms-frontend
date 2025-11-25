@@ -159,7 +159,6 @@ export default function HeroScrollMenuPage() {
                     value={formData.image}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 
@@ -172,7 +171,6 @@ export default function HeroScrollMenuPage() {
                     onChange={handleChange}
                     placeholder="e.g., Masala Dosa"
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 
@@ -185,7 +183,6 @@ export default function HeroScrollMenuPage() {
                     onChange={handleChange}
                     placeholder="e.g., 8 Items Available"
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 
@@ -197,7 +194,6 @@ export default function HeroScrollMenuPage() {
                     value={formData.order}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 

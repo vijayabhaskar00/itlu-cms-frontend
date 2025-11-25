@@ -16,6 +16,7 @@ interface EventItem {
   _id: string
   image: string
   title: string
+  description?: string
   mondayToThursday: { startTime: string; endTime: string }
   fridayToSaturday: { startTime: string; endTime: string }
   order: number
@@ -25,6 +26,7 @@ type DayRange = { startTime: string; endTime: string }
 interface EventForm {
   image: string
   title: string
+  description: string
   mondayToThursday: DayRange
   fridayToSaturday: DayRange
   order: number
@@ -41,6 +43,7 @@ export default function EventsPage() {
   const [formData, setFormData] = useState<EventForm>({
     image: "",
     title: "",
+    description: "",
     mondayToThursday: { startTime: "", endTime: "" },
     fridayToSaturday: { startTime: "", endTime: "" },
     order: 0,
@@ -68,7 +71,7 @@ export default function EventsPage() {
     }
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     if (name.includes(".")) {
       const [sectionRaw, field] = name.split(".") as [
@@ -80,7 +83,7 @@ export default function EventsPage() {
         [sectionRaw]: { ...prev[sectionRaw], [field]: value } as DayRange,
       }))
     } else {
-      const key = name as "image" | "title" | "order"
+      const key = name as "image" | "title" | "description" | "order"
       setFormData((prev) => ({
         ...prev,
         [key]: key === "order" ? Number.parseInt(value) : (value as string),
@@ -109,6 +112,7 @@ export default function EventsPage() {
       setFormData({
         image: "",
         title: "",
+        description: "",
         mondayToThursday: { startTime: "", endTime: "" },
         fridayToSaturday: { startTime: "", endTime: "" },
         order: 0,
@@ -139,6 +143,7 @@ export default function EventsPage() {
     setFormData({
       image: item.image,
       title: item.title,
+      description: item.description || "",
       mondayToThursday: item.mondayToThursday,
       fridayToSaturday: item.fridayToSaturday,
       order: item.order,
@@ -197,7 +202,6 @@ export default function EventsPage() {
                     value={formData.image}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 text-sm"
-                    required
                   />
                 </div>
 
@@ -209,7 +213,18 @@ export default function EventsPage() {
                     value={formData.title}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500 text-sm"
-                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-300">Description</label>
+                  <textarea
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    rows={4}
+                    placeholder="Event details..."
+                    className="w-full rounded-md bg-slate-700 border border-slate-600 text-white placeholder:text-slate-500 text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 resize-y"
                   />
                 </div>
 
@@ -221,7 +236,6 @@ export default function EventsPage() {
                     value={formData.mondayToThursday.startTime}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white text-sm"
-                    required
                   />
                 </div>
 
@@ -233,7 +247,6 @@ export default function EventsPage() {
                     value={formData.mondayToThursday.endTime}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white text-sm"
-                    required
                   />
                 </div>
 
@@ -245,7 +258,6 @@ export default function EventsPage() {
                     value={formData.fridayToSaturday.startTime}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white text-sm"
-                    required
                   />
                 </div>
 
@@ -257,7 +269,6 @@ export default function EventsPage() {
                     value={formData.fridayToSaturday.endTime}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white text-sm"
-                    required
                   />
                 </div>
 
@@ -269,7 +280,6 @@ export default function EventsPage() {
                     value={formData.order}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white text-sm"
-                    required
                   />
                 </div>
 
@@ -289,6 +299,7 @@ export default function EventsPage() {
                         setFormData({
                           image: "",
                           title: "",
+                          description: "",
                           mondayToThursday: { startTime: "", endTime: "" },
                           fridayToSaturday: { startTime: "", endTime: "" },
                           order: 0,
@@ -323,6 +334,9 @@ export default function EventsPage() {
                     </div>
                     <div className="flex-1">
                       <h3 className="text-white font-semibold">{item.title}</h3>
+                      {item.description && (
+                        <p className="text-slate-400 text-xs mb-1 line-clamp-2">{item.description}</p>
+                      )}
                       <p className="text-slate-400 text-sm">
                         Mon-Thu: {item.mondayToThursday.startTime} - {item.mondayToThursday.endTime}
                       </p>

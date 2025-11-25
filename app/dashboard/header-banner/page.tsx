@@ -136,7 +136,6 @@ export default function HeaderBannerPage() {
                   value={data.address}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -148,7 +147,6 @@ export default function HeaderBannerPage() {
                   value={data.email}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -160,7 +158,6 @@ export default function HeaderBannerPage() {
                   value={data.mobileNumber}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -172,7 +169,6 @@ export default function HeaderBannerPage() {
                   value={data.openingHours}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 

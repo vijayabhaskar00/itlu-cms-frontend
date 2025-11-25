@@ -135,7 +135,6 @@ export default function AboutSectionPage() {
                   onChange={handleChange}
                   placeholder="https://example.com/thali.jpg"
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -148,7 +147,6 @@ export default function AboutSectionPage() {
                   onChange={handleChange}
                   placeholder="e.g., ABOUT OUR RESTAURANT"
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -161,7 +159,6 @@ export default function AboutSectionPage() {
                   onChange={handleChange}
                   placeholder="e.g., INVITING YOU TO EXPERIENCE OUR TRADITIONAL VEG RESTAURANT"
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -174,7 +171,6 @@ export default function AboutSectionPage() {
                   onChange={handleChange}
                   placeholder="e.g., Suraj"
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -187,7 +183,6 @@ export default function AboutSectionPage() {
                   placeholder="Enter description"
                   rows={4}
                   className="w-full bg-slate-700 border border-slate-600 text-white placeholder:text-slate-500 rounded-md px-3 py-2"
-                  required
                 />
               </div>
 

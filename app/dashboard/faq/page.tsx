@@ -155,7 +155,6 @@ export default function FAQPage() {
                     value={formData.question}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 
@@ -167,7 +166,6 @@ export default function FAQPage() {
                     onChange={handleChange}
                     rows={4}
                     className="w-full bg-slate-700 border border-slate-600 text-white placeholder:text-slate-500 rounded-md px-3 py-2"
-                    required
                   />
                 </div>
 
@@ -179,7 +177,6 @@ export default function FAQPage() {
                     value={formData.order}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 

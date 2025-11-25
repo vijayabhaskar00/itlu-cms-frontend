@@ -65,8 +65,8 @@ export default function LocationSectionPage(){
             {error && <div className="bg-red-900/20 border border-red-700 text-red-400 p-4 rounded-lg">{error}</div>}
             {success && <div className="bg-green-900/20 border border-green-700 text-green-400 p-4 rounded-lg">{success}</div>}
 
-            <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Address</label><Input name="address" value={data.address} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" required/></div>
-            <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Opening Line 1</label><Input name="openingLine1" value={data.openingLine1} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" required/></div>
+            <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Address</label><Input name="address" value={data.address} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white"/></div>
+            <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Opening Line 1</label><Input name="openingLine1" value={data.openingLine1} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white"/></div>
             <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Opening Line 2 (optional)</label><Input name="openingLine2" value={data.openingLine2 || ''} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white"/></div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -76,7 +76,7 @@ export default function LocationSectionPage(){
               <div className="space-y-2"><label className="text-sm font-medium text-slate-300">WhatsApp</label><Input name="socialLinks.whatsapp" value={data.socialLinks.whatsapp || ''} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white"/></div>
             </div>
 
-            <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Map Embed URL</label><Input name="mapEmbedUrl" value={data.mapEmbedUrl} onChange={handleChange} placeholder="https://maps.google.com/..." className="bg-slate-700 border-slate-600 text-white" required/></div>
+            <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Map Embed URL</label><Input name="mapEmbedUrl" value={data.mapEmbedUrl} onChange={handleChange} placeholder="https://maps.google.com/..." className="bg-slate-700 border-slate-600 text-white"/></div>
 
             <div className="flex gap-4">
               <Button type="submit" disabled={saving} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white">{saving ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin"/>Saving...</>) : 'Save Changes'}</Button>

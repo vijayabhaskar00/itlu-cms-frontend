@@ -156,7 +156,6 @@ export default function GalleryPage() {
                     value={formData.image}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 
@@ -168,7 +167,6 @@ export default function GalleryPage() {
                     value={formData.title}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 
@@ -180,7 +178,6 @@ export default function GalleryPage() {
                     value={formData.order}
                     onChange={handleChange}
                     className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                    required
                   />
                 </div>
 

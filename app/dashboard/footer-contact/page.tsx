@@ -127,7 +127,6 @@ export default function FooterContactPage() {
                   value={data.phone}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -139,7 +138,6 @@ export default function FooterContactPage() {
                   value={data.email}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 

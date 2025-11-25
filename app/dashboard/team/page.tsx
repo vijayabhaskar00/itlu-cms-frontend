@@ -130,13 +130,13 @@ export default function TeamPage() {
                 {success && <div className="bg-green-900/20 border border-green-700 text-green-400 p-3 rounded text-sm">{success}</div>}
 
                 <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Name</label>
-                  <Input name="name" value={formData.name} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" required />
+                  <Input name="name" value={formData.name} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" />
                 </div>
                 <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Role</label>
-                  <Input name="role" value={formData.role} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" required />
+                  <Input name="role" value={formData.role} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" />
                 </div>
                 <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Image URL</label>
-                  <Input name="image" value={formData.image} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" required />
+                  <Input name="image" value={formData.image} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" />
                 </div>
                 <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Background Image URL (optional)</label>
                   <Input name="bgImage" value={formData.bgImage || ''} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" />
@@ -157,7 +157,7 @@ export default function TeamPage() {
                 </div>
 
                 <div className="space-y-2"><label className="text-sm font-medium text-slate-300">Order</label>
-                  <Input type="number" name="order" value={formData.order} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" required />
+                  <Input type="number" name="order" value={formData.order} onChange={handleChange} className="bg-slate-700 border-slate-600 text-white" />
                 </div>
 
                 <div className="flex gap-2">

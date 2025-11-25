@@ -3,18 +3,25 @@
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
 import Image from "next/image"
-import { Trash2, Edit2 } from "lucide-react"
+import { Trash2, Edit2, ChevronDown, X } from "lucide-react"
 
 interface MenuItem {
   _id: string
   title: string
   description: string
   price: number
-  imageUrl: string
-  categories: string[]
+  imageUrl: string | null
+  // Backend may return null for categories when no tags are set.
+  categories: string[] | null
 }
 
 export default function MenuItemsList() {
@@ -22,17 +29,20 @@ export default function MenuItemsList() {
   const [filteredItems, setFilteredItems] = useState<MenuItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState("all")
+  // Multi-select categories. "all" as a sentinel meaning show everything.
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(["all"]) 
   const [searchTerm, setSearchTerm] = useState("")
   const [categories, setCategories] = useState<string[]>([])
 
   useEffect(() => {
+    // Fetch items and categories from backend
     fetchMenuItems()
+    fetchCategories()
   }, [])
 
   useEffect(() => {
     filterItems()
-  }, [items, selectedCategory, searchTerm])
+  }, [items, selectedCategories, searchTerm])
 
   const fetchMenuItems = async () => {
     try {
@@ -40,10 +50,21 @@ export default function MenuItemsList() {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/menu`)
       if (!response.ok) throw new Error("Failed to fetch menu items")
       const data = await response.json()
-      setItems(data)
+      // Normalize data to ensure categories is always an array for rendering logic
+      const normalized: MenuItem[] = data.map((item: any) => ({
+        _id: item._id,
+        title: typeof item.title === 'string' ? item.title : '',
+        description: typeof item.description === 'string' ? item.description : '',
+        price: typeof item.price === 'number' && !isNaN(item.price) ? item.price : 0,
+        imageUrl: typeof item.imageUrl === 'string' && item.imageUrl.trim() !== '' ? item.imageUrl : null,
+        categories: Array.isArray(item.categories) ? item.categories : [],
+      }))
+      setItems(normalized)
 
       // Extract unique categories
-      const uniqueCategories = Array.from(new Set(data.flatMap((item: MenuItem) => item.categories))) as string[]
+      const uniqueCategories = Array.from(
+        new Set(normalized.flatMap((item: MenuItem) => item.categories || [])),
+      ) as string[]
       setCategories(uniqueCategories)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load menu items")
@@ -52,11 +73,40 @@ export default function MenuItemsList() {
     }
   }
 
+  const fetchCategories = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/food-categories`)
+      if (!res.ok) throw new Error("Failed to fetch categories")
+      const data = await res.json()
+      // Prefer slug, then category, then title lower-cased
+      const values = (Array.isArray(data) ? data : []).map((c: any) =>
+        typeof c?.slug === 'string' && c.slug.trim() !== ''
+          ? c.slug
+          : typeof c?.category === 'string' && c.category.trim() !== ''
+            ? c.category
+            : typeof c?.title === 'string'
+              ? c.title.toLowerCase().replace(/\s+/g, '-')
+              : null,
+      ).filter(Boolean)
+      const unique = (Array.from(new Set(values)) as string[])
+        .filter((v) => v !== 'all-categories' && v !== 'all')
+      if (unique.length > 0) setCategories(unique)
+    } catch (e) {
+      // Non-fatal; UI can still fall back to categories derived from items
+      console.warn('Failed to fetch categories list; using derived set from items')
+    }
+  }
+
   const filterItems = () => {
     let filtered = items
 
-    if (selectedCategory !== "all") {
-      filtered = filtered.filter((item) => item.categories.includes(selectedCategory))
+    // If not "all", show items that match ANY selected category
+    if (!(selectedCategories.length === 1 && selectedCategories[0] === "all")) {
+      const setSel = new Set(selectedCategories)
+      filtered = filtered.filter((item) => {
+        const cats = item.categories || []
+        return cats.some((c) => setSel.has(c))
+      })
     }
 
     if (searchTerm) {
@@ -69,6 +119,27 @@ export default function MenuItemsList() {
 
     setFilteredItems(filtered)
   }
+
+  const toggleCategory = (cat: string) => {
+    setSelectedCategories((prev) => {
+      // Clicking All resets selection to only "all"
+      if (cat === "all") return ["all"]
+
+      // If previously only "all", start fresh with the clicked category
+      const base = prev.includes("all") ? [] : [...prev]
+      const exists = base.includes(cat)
+      const next = exists ? base.filter((c) => c !== cat) : [...base, cat]
+
+      // If user deselects everything, fall back to "all"
+      return next.length === 0 ? ["all"] : next
+    })
+  }
+
+  const removeChip = (cat: string) => {
+    toggleCategory(cat)
+  }
+
+  const clearAll = () => setSelectedCategories(["all"]) 
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this item?")) return
@@ -104,32 +175,63 @@ export default function MenuItemsList() {
           className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
         />
 
-        <div className="flex gap-2 flex-wrap">
-          <Button
-            onClick={() => setSelectedCategory("all")}
-            variant={selectedCategory === "all" ? "default" : "outline"}
-            className={
-              selectedCategory === "all"
-                ? "bg-emerald-600 hover:bg-emerald-700"
-                : "border-slate-600 text-slate-300 hover:bg-slate-700"
-            }
-          >
-            All Categories
-          </Button>
-          {categories.map((category) => (
-            <Button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
-              variant={selectedCategory === category ? "default" : "outline"}
-              className={
-                selectedCategory === category
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : "border-slate-600 text-slate-300 hover:bg-slate-700"
-              }
-            >
-              {category}
-            </Button>
-          ))}
+        {/* Categories: Dropdown multi-select + visible selected chips */}
+        <div className="flex items-start gap-3 flex-wrap">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700">
+                {selectedCategories.length === 1 && selectedCategories[0] === "all"
+                  ? "All Categories"
+                  : `Categories (${selectedCategories.length})`}
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="bg-slate-800 border-slate-700 text-slate-200">
+              <DropdownMenuCheckboxItem
+                checked={selectedCategories.length === 1 && selectedCategories[0] === "all"}
+                onCheckedChange={() => toggleCategory("all")}
+              >
+                All Categories
+              </DropdownMenuCheckboxItem>
+              {categories.map((category) => (
+                <DropdownMenuCheckboxItem
+                  key={category}
+                  checked={selectedCategories.includes(category)}
+                  onCheckedChange={() => toggleCategory(category)}
+                >
+                  {category}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Selected chips shown outside */}
+          <div className="flex gap-2 flex-wrap">
+            {selectedCategories.length === 1 && selectedCategories[0] === "all" ? (
+              <span className="text-slate-400">Showing all categories</span>
+            ) : (
+              <>
+                {selectedCategories.map((cat) => (
+                  <span
+                    key={cat}
+                    className="inline-flex items-center gap-1 text-xs bg-slate-700 text-slate-200 px-2 py-1 rounded"
+                  >
+                    {cat}
+                    <button
+                      onClick={() => removeChip(cat)}
+                      aria-label={`Remove ${cat}`}
+                      className="hover:text-white"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+                <Button variant="ghost" className="text-slate-400 hover:text-white" onClick={clearAll}>
+                  Clear
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -159,7 +261,7 @@ export default function MenuItemsList() {
               <div className="flex justify-between items-center">
                 <span className="text-2xl font-bold text-emerald-500">${item.price}</span>
                 <div className="flex gap-2">
-                  {item.categories.map((cat) => (
+                  {(item.categories || []).map((cat) => (
                     <span key={cat} className="text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded">
                       {cat}
                     </span>

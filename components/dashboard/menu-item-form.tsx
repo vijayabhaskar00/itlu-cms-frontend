@@ -7,46 +7,38 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2 } from "lucide-react"
+import { Loader2, ChevronDown, X } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+} from "@/components/ui/dropdown-menu"
 
 interface MenuItem {
   _id?: string
-  title: string
-  description: string
-  price: number
-  imageUrl: string
+  title?: string
+  description?: string
+  price?: number
+  imageUrl?: string
   fallbackImagePath?: string
-  categories: string[]
+  categories?: string[]
 }
-// Extend categories to include cuisine tags used by frontend filters
-const AVAILABLE_CATEGORIES = [
-  "breakfast",
-  "lunch",
-  "dinner",
-  "snacks",
-  "south-indian",
-  "north-indian",
-  "sweets",
-]
 
 export default function MenuItemForm({ itemId }: { itemId?: string }) {
   const router = useRouter()
-  const [formData, setFormData] = useState<MenuItem>({
-    title: "",
-    description: "",
-    price: 0,
-    imageUrl: "",
-    fallbackImagePath: "",
-    categories: [],
-  })
+  // Ensure categories is at least an empty array to simplify rendering logic
+  const [formData, setFormData] = useState<MenuItem>({ categories: [] })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
+  const [availableCategories, setAvailableCategories] = useState<{ value: string; label: string }[]>([])
 
   useEffect(() => {
     if (itemId) {
       fetchMenuItem()
     }
+    fetchFoodCategories()
   }, [itemId])
 
   const fetchMenuItem = async () => {
@@ -60,21 +52,55 @@ export default function MenuItemForm({ itemId }: { itemId?: string }) {
     }
   }
 
+  const fetchFoodCategories = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/food-categories`)
+      if (!res.ok) throw new Error('Failed to fetch categories')
+      const data = await res.json()
+      const options = (Array.isArray(data) ? data : [])
+        .map((c: any) => {
+          const value = (typeof c?.slug === 'string' && c.slug.trim() !== '')
+            ? c.slug
+            : (typeof c?.category === 'string' && c.category.trim() !== '')
+              ? c.category
+              : (typeof c?.title === 'string')
+                ? c.title.toLowerCase().replace(/\s+/g, '-')
+                : null
+          if (!value) return null
+          const label = typeof c?.title === 'string' && c.title.trim() !== '' ? c.title : value
+          return { value, label }
+        })
+        .filter(Boolean) as { value: string; label: string }[]
+      // de-dupe by value
+      const seen = new Set<string>()
+      const deduped: { value: string; label: string }[] = []
+      for (const opt of options) {
+        if (!seen.has(opt.value)) { seen.add(opt.value); deduped.push(opt) }
+      }
+      setAvailableCategories(deduped)
+    } catch (e) {
+      console.warn('Could not load food categories; category dropdown will be empty until backend is available')
+    }
+  }
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     setFormData((prev) => ({
       ...prev,
-      [name]: name === "price" ? (value === '' ? 0 : Number.parseFloat(value)) : value,
+      [name]: name === "price" ? (value === '' ? undefined : Number.parseFloat(value)) : value || undefined,
     }))
   }
 
   const handleCategoryToggle = (category: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      categories: prev.categories.includes(category)
-        ? prev.categories.filter((c) => c !== category)
-        : [...prev.categories, category],
-    }))
+    setFormData((prev) => {
+      const current = prev.categories || []
+      return {
+        ...prev,
+        categories: current.includes(category)
+          ? current.filter((c) => c !== category)
+          : [...current, category],
+      }
+    })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -84,31 +110,33 @@ export default function MenuItemForm({ itemId }: { itemId?: string }) {
     setLoading(true)
 
     try {
-      if (!formData.title || !formData.description || formData.price === undefined || isNaN(formData.price) || !formData.imageUrl) {
-        throw new Error("Please fill in all fields")
-      }
-
-      if (formData.categories.length === 0) {
-        throw new Error("Please select at least one category")
-      }
-
       const method = itemId ? "PUT" : "POST"
       const url = itemId ? `${process.env.NEXT_PUBLIC_API_URL}/api/menu/${itemId}` : `${process.env.NEXT_PUBLIC_API_URL}/api/menu`
+
+      // Always send all known fields; convert empty inputs to null so backend stores explicit nulls.
+      const payload: Record<string, unknown> = {
+        title: formData.title && formData.title.trim() !== '' ? formData.title : null,
+        description: formData.description && formData.description.trim() !== '' ? formData.description : null,
+        price: (typeof formData.price === 'number' && !isNaN(formData.price)) ? formData.price : null,
+        imageUrl: formData.imageUrl && formData.imageUrl.trim() !== '' ? formData.imageUrl : null,
+        fallbackImagePath: formData.fallbackImagePath && formData.fallbackImagePath.trim() !== '' ? formData.fallbackImagePath : null,
+        categories: (formData.categories && formData.categories.length > 0) ? formData.categories : null,
+      }
 
       const response = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: formData.title,
-          description: formData.description,
-          price: formData.price,
-          imageUrl: formData.imageUrl,
-          fallbackImagePath: formData.fallbackImagePath || undefined,
-          categories: formData.categories,
-        }),
+        body: JSON.stringify(payload),
       })
 
-      if (!response.ok) throw new Error("Failed to save item")
+      if (!response.ok) {
+        let message = 'Failed to save item'
+        try {
+          const errJson = await response.json()
+          if (errJson?.error) message = errJson.error
+        } catch {}
+        throw new Error(message)
+      }
 
       setSuccess(itemId ? "Item updated successfully!" : "Item created successfully!")
       setTimeout(() => {
@@ -139,11 +167,10 @@ export default function MenuItemForm({ itemId }: { itemId?: string }) {
             <Input
               type="text"
               name="title"
-              value={formData.title}
+              value={formData.title || ''}
               onChange={handleInputChange}
-              placeholder="Menu item title"
+              placeholder="Menu item title (optional)"
               className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-              required
             />
           </div>
 
@@ -151,12 +178,11 @@ export default function MenuItemForm({ itemId }: { itemId?: string }) {
             <label className="text-sm font-medium text-slate-300">Description</label>
             <textarea
               name="description"
-              value={formData.description}
+              value={formData.description || ''}
               onChange={handleInputChange}
-              placeholder="Item description"
+              placeholder="Item description (optional)"
               rows={4}
               className="w-full bg-slate-700 border border-slate-600 text-white placeholder:text-slate-500 rounded-md px-3 py-2"
-              required
             />
           </div>
 
@@ -166,13 +192,12 @@ export default function MenuItemForm({ itemId }: { itemId?: string }) {
               <Input
                 type="number"
                 name="price"
-                value={formData.price === undefined || isNaN(formData.price) ? '' : formData.price}
+                value={formData.price === undefined || isNaN(formData.price!) ? '' : formData.price}
                 onChange={handleInputChange}
-                placeholder="0.00"
+                placeholder="Price (optional)"
                 step="0.01"
                 min="0"
                 className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                required
               />
             </div>
             <div className="space-y-2">
@@ -180,11 +205,10 @@ export default function MenuItemForm({ itemId }: { itemId?: string }) {
               <Input
                 type="text"
                 name="imageUrl"
-                value={formData.imageUrl}
+                value={formData.imageUrl || ''}
                 onChange={handleInputChange}
-                placeholder="https://example.com/image.jpg"
+                placeholder="Image URL (optional)"
                 className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                required
               />
             </div>
           </div>
@@ -204,20 +228,69 @@ export default function MenuItemForm({ itemId }: { itemId?: string }) {
 
           <div className="space-y-2">
             <label className="text-sm font-medium text-slate-300">Categories</label>
-            <div className="grid grid-cols-2 gap-3">
-              {AVAILABLE_CATEGORIES.map((category) => (
-                <label key={category} className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.categories.includes(category)}
-                    onChange={() => handleCategoryToggle(category)}
-                    className="w-4 h-4 rounded bg-slate-700 border-slate-600"
-                  />
-                  <span className="text-slate-300 capitalize">{category}</span>
-                </label>
-              ))}
+            <div className="flex items-start gap-3 flex-wrap">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700">
+                    {(!formData.categories || formData.categories.length === 0)
+                      ? "Select categories"
+                      : `Selected (${formData.categories.length})`}
+                    <ChevronDown className="ml-2 h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-slate-800 border-slate-700 text-slate-200">
+                  {availableCategories.map((opt) => (
+                    <DropdownMenuCheckboxItem
+                      key={opt.value}
+                      checked={(formData.categories || []).includes(opt.value)}
+                      onCheckedChange={() => handleCategoryToggle(opt.value)}
+                    >
+                      {opt.label}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* Selected category chips */}
+              <div className="flex gap-2 flex-wrap">
+                {(formData.categories || []).length === 0 ? (
+                  <span className="text-slate-400">No categories selected</span>
+                ) : (
+                  <>
+                    {(formData.categories || []).map((cat) => {
+                      const found = availableCategories.find((o) => o.value === cat)
+                      const label = found?.label || cat
+                      return (
+                      <span
+                        key={cat}
+                        className="inline-flex items-center gap-1 text-xs bg-slate-700 text-slate-200 px-2 py-1 rounded"
+                      >
+                        {label}
+                        <button
+                          type="button"
+                          onClick={() => handleCategoryToggle(cat)}
+                          aria-label={`Remove ${cat}`}
+                          className="hover:text-white"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                      )
+                    })}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="text-slate-400 hover:text-white"
+                      onClick={() => setFormData((p) => ({ ...p, categories: [] }))}
+                    >
+                      Clear
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
-            <p className="text-xs text-slate-400">Tip: Include cuisine tags like "south-indian", "north-indian", or "sweets" so filters work on the site.</p>
+            <p className="text-xs text-slate-400">Categories optional. Add cuisine tags like "south-indian" for better filtering.</p>
+            {/* No auto-retry or placeholder values; empty fields saved as null */}
           </div>
 
           <div className="flex gap-4">

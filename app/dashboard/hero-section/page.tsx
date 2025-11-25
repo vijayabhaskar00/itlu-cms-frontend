@@ -135,7 +135,6 @@ export default function HeroSectionPage() {
                   onChange={handleChange}
                   placeholder="e.g., TRADITIONAL VEG FLAVORS"
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -148,7 +147,6 @@ export default function HeroSectionPage() {
                   onChange={handleChange}
                   placeholder="e.g., AUTHENTIC VEGETARIAN CUISINE"
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -161,7 +159,6 @@ export default function HeroSectionPage() {
                   onChange={handleChange}
                   placeholder="https://example.com/hero-bg.jpg"
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 

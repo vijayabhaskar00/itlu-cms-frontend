@@ -132,7 +132,6 @@ export default function ContactSectionPage() {
                   value={data.address}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -144,7 +143,6 @@ export default function ContactSectionPage() {
                   value={data.email}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -156,7 +154,6 @@ export default function ContactSectionPage() {
                   value={data.mobileNumber}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 
@@ -168,7 +165,6 @@ export default function ContactSectionPage() {
                   value={data.openingHours}
                   onChange={handleChange}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
-                  required
                 />
               </div>
 

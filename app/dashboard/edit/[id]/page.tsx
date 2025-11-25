@@ -6,10 +6,9 @@ import { useRouter } from "next/navigation"
 import DashboardHeader from "@/components/dashboard/header"
 import MenuItemForm from "@/components/dashboard/menu-item-form"
 
-export default function EditPage({ params }: { params: Promise<{ id: string }> }) {
+export default function EditPage({ params }: { params: { id: string } }) {
   const router = useRouter()
-  // Unwrap params using React.use()
-  const { id } = React.use(params)
+  const { id } = params
 
   useEffect(() => {
     const token = localStorage.getItem("token")
